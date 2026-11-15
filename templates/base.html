@@ -27,7 +27,7 @@ body {
   margin-bottom: 3rem;
   text-align: center;
 }
-.subnav a {
+.subnav a, summary.nav-link {
   max-width: 20em;
   padding: .5rem .5rem;
 }
@@ -44,6 +44,32 @@ body {
 .subnav .nav-link.active {
   font-weight: 400;
   border-bottom: 2px solid #2f56a6;
+}
+.subnav-more {
+  display: inline-block;
+  position: relative;
+
+}
+.subnav-more summary {
+  cursor: pointer;
+  list-style: none;
+}
+.subnav-more summary::-webkit-details-marker {
+  display: none;
+}
+.subnav-more-menu {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  min-width: 12rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  box-shadow: 0 .25rem .5rem rgba(0, 0, 0, .15);
+  text-align: left;
+}
+.subnav .subnav-more-menu .nav-link {
+  display: block;
+  padding: .5rem .75rem;
 }
 .navbar-brand {
   padding-right: 1em;
@@ -69,6 +95,13 @@ body {
   }
 }
 @media (max-width: 575.98px) {
+  .subnav {
+    font-size: .8rem;
+  }
+  .subnav a, .subnav-more summary {
+    padding-left: .3rem;
+    padding-right: .3rem;
+  }
   .h1 {
     font-size: 1.2rem;
     order: -1!important;
@@ -182,20 +215,28 @@ footer p {
   </div>
 </nav>
 
-<nav class="subnav">
+<nav class="subnav" aria-label="Main navigation">
   <div>
-    <a class="nav-link {{if eq .Page "search"}}active{{end}}" href="/"><span class="d-inline d-md-none"><i class="bi bi-search"></i></span>
+    <a class="nav-link {{if eq .Page "search"}}active{{end}}" href="/" aria-label="Search"><span class="d-inline d-md-none"><i class="bi bi-search"></i></span>
       <span class="d-none d-md-inline">Search</span></a>
-    <a class="nav-link {{if eq .Page "map"}}active{{end}}" href="/map">
+    <a class="nav-link {{if eq .Page "map"}}active{{end}}" href="/map" aria-label="Map">
       <span class="d-inline d-md-none"><i class="bi bi-map"></i></span>
       <span class="d-none d-md-inline">Map</span></a>
-    <a class="nav-link {{if eq .Page "events"}}active{{end}}" href="/events">
+    <a class="nav-link {{if eq .Page "events"}}active{{end}}" href="/events" aria-label="Events">
       <span class="d-inline d-md-none"><i class="bi bi-calendar-date"></i></span>
       <span class="d-none d-md-inline">Events</span></a>
     <a class="nav-link {{if eq .Page "recent"}}active{{end}}" href="/recent">Recent</a>
-    <a class="nav-link {{if eq .Page "councilmembers"}}active{{end}}" href="/councilmembers">Council Members</a>
+    <a class="nav-link {{if eq .Page "councilmembers"}}active{{end}}" href="/councilmembers">Council<span class="d-none d-md-inline"> Members</span></a>
     <a class="nav-link {{if eq .Page "local-laws"}}active{{end}}" href="/local-laws"><span class="d-none d-md-inline">Local </span>Laws</a>
-    <a class="nav-link {{if eq .Page "reports"}}active{{end}}" href="/reports">Reports</a>
+    <a class="nav-link {{if eq .Page "reports"}}active{{end}}" href="/reports" aria-label="Reports">
+      <span class="d-inline d-md-none"><i class="bi bi-bar-chart"></i></span>
+      <span class="d-none d-md-inline">Reports</span></a>
+    <details class="subnav-more">
+      <summary class="nav-link">More <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+      <div class="subnav-more-menu">
+        <a class="nav-link" href="https://editor.intro.nyc/">Legislation Editor</a>
+      </div>
+    </details>
   </div>
 </nav>
 
