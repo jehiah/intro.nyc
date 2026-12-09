@@ -297,7 +297,7 @@ func main() {
 	}
 	log.Printf("law archive: %s", lawArchiveSource(app.lawPath))
 	log.Printf("paypal: %s", app.paypal)
-	app.legistar.LookupURL, err = url.Parse("https://legistar.council.nyc.gov/gateway.aspx?m=l&id=")
+	app.legistar.LookupURL, err = url.Parse("https://nyc.legistar.com/gateway.aspx?m=l&id=")
 	if err != nil {
 		panic(err)
 	}
