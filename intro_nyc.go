@@ -245,6 +245,7 @@ func main() {
 	// https://firebase.google.com/docs/auth/web/redirect-best-practices
 	// Sign-in helpers are proxied so the flow stays first-party for Safari.
 	firebaseHost := &url.URL{Scheme: "https", Host: "intro-nyc.firebaseapp.com"}
+	legistar.SetUserAgent("intro.nyc/1.0 (b64:aHR0cHM6Ly9naXRodWIuY29tL2plaGlhaC9sZWdpc3Rhcgo=)")
 
 	app := &App{
 		legistar:      legistar.NewClient("nyc", os.Getenv("NYC_LEGISLATOR_TOKEN")),
