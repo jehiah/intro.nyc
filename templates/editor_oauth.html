@@ -1,0 +1,33 @@
+{{template "base" .}}
+{{define "title"}}{{.Title}}{{end}}
+
+{{define "middle"}}
+<div class="oauth-consent">
+  <h1>Connect {{.Client.Name}}?</h1>
+  <p class="lead">
+    <strong>{{.Client.Name}}</strong> is asking to act as you in the bill editor
+    ({{.User.Email}}).
+  </p>
+  {{if .ClientHost}}
+  <p class="rule-cite">Application published by <code>{{.ClientHost}}</code>.</p>
+  {{end}}
+  <p>
+    It will be able to list, read, create, edit, share and delete every draft
+    you can, and search the Charter and Administrative Code &mdash; the same
+    access as an API key. It cannot change your billing or profile.
+  </p>
+  <p class="rule-cite">
+    After you approve, you'll be returned to <code>{{.RedirectHost}}</code>.
+    Only continue if you started this from an application you trust. You can
+    disconnect it at any time from your <a href="/profile#integrations">profile</a>.
+  </p>
+
+  <form method="POST" action="/oauth/authorize" class="d-flex gap-2">
+    {{range .Fields}}
+    <input type="hidden" name="{{.Name}}" value="{{.Value}}">
+    {{end}}
+    <button type="submit" name="decision" value="allow" class="btn btn-primary">Allow access</button>
+    <button type="submit" name="decision" value="deny" class="btn btn-outline-secondary">Cancel</button>
+  </form>
+</div>
+{{end}}

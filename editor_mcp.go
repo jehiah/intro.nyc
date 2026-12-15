@@ -74,7 +74,7 @@ the whole document.`
 // close over the caller's credentials.
 func (a *App) mcpHandler() http.Handler {
 	cache := mcp.NewSchemaCache()
-	return mcp.NewStreamableHTTPHandler(
+	handler := mcp.NewStreamableHTTPHandler(
 		func(r *http.Request) *mcp.Server {
 			return a.mcpServer(r.Header.Get("Authorization"), r.Host, cache)
 		},
@@ -84,6 +84,7 @@ func (a *App) mcpHandler() http.Handler {
 			DisableLocalhostProtection: true,
 		},
 	)
+	return a.requireMCPAuth(handler)
 }
 
 func (a *App) mcpServer(auth, host string, cache *mcp.SchemaCache) *mcp.Server {

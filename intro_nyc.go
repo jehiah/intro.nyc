@@ -73,6 +73,12 @@ type App struct {
 	subscriptions     map[UID]*cachedSubscription
 	subscriptionMutex sync.RWMutex
 
+	// OAuth client metadata documents fetched by URL, and the HTTP client that
+	// fetches them (nil means the SSRF-safe default).
+	oauthClientHTTP  *http.Client
+	oauthClientCache map[string]cachedOAuthClient
+	oauthClientMutex sync.Mutex
+
 	// The editor's own API, reused in-process by the MCP tools.
 	editorRouter http.Handler
 
@@ -339,6 +345,15 @@ func main() {
 		editorRouter.HandleFunc("GET /_admin/users", app.EditorAdminUsers)
 		editorRouter.HandleFunc("POST /_admin/purge_test_accounts", app.EditorAdminPurgeTestAccounts)
 	}
+
+	// OAuth for the MCP endpoint: discovery, registration, authorization, tokens.
+	editorRouter.Handle("/.well-known/oauth-protected-resource", oauthEndpoint("GET", app.EditorProtectedResourceMetadata))
+	editorRouter.Handle("/.well-known/oauth-protected-resource/mcp", oauthEndpoint("GET", app.EditorProtectedResourceMetadata))
+	editorRouter.Handle("/.well-known/oauth-authorization-server", oauthEndpoint("GET", app.EditorAuthorizationServerMetadata))
+	editorRouter.Handle("/oauth/register", oauthEndpoint("POST", app.EditorOAuthRegister))
+	editorRouter.Handle("/oauth/token", oauthEndpoint("POST", app.EditorOAuthToken))
+	editorRouter.HandleFunc("GET /oauth/authorize", app.EditorOAuthAuthorize)
+	editorRouter.HandleFunc("POST /oauth/authorize", app.EditorOAuthAuthorizePost)
 
 	editorRouter.Handle("GET /static/", app.staticHandler)
 	editorRouter.Handle("/__/auth/", app.firebaseProxy)

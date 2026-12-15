@@ -57,9 +57,47 @@
   <section class="integrations" id="integrations">
     <h2>Integrations</h2>
     <p class="rule-cite">
-      An API key lets a script or an AI tool read and edit your drafts as you.
-      It works as a bearer token on the JSON API and on the MCP endpoint, and
-      carries exactly the access your account has &mdash; no more.
+      Connect an AI tool or script so it can read and edit your drafts as you.
+      It carries exactly the access your account has &mdash; no more.
+    </p>
+
+    <h3>MCP</h3>
+    <p>
+      Give your MCP client this address. It discovers the rest, opens a
+      browser window to sign in and approve, and needs no key to copy.
+    </p>
+    <pre class="integration-snippet"><code>{{.BaseURL}}/mcp</code></pre>
+
+    <h4>Connect to Claude Code</h4>
+    <ol>
+      <li>
+        Add the server:
+        <pre class="integration-snippet"><code>claude mcp add --transport http intro-nyc {{.BaseURL}}/mcp</code></pre>
+      </li>
+      <li>Run <code>/mcp</code> in Claude Code and choose <em>Authenticate</em>.</li>
+      <li>Sign in and approve access in the browser window that opens.</li>
+    </ol>
+
+    {{if .Grants}}
+    <h3>Connected applications</h3>
+    <ul class="list-unstyled">
+      {{range .Grants}}
+      <li class="d-flex align-items-center gap-2 mb-1">
+        <span>{{.Name}} <span class="rule-cite">&mdash; connected {{Date .Created}}</span></span>
+        <form method="POST" action="/profile/integrations" class="ms-auto">
+          <input type="hidden" name="action" value="disconnect">
+          <input type="hidden" name="client_key" value="{{.ClientKey}}">
+          <button type="submit" class="btn btn-sm btn-outline-danger">Disconnect</button>
+        </form>
+      </li>
+      {{end}}
+    </ul>
+    {{end}}
+
+    <h3>API key</h3>
+    <p class="rule-cite">
+      For scripts and clients that can't sign in interactively. It works as a
+      bearer token on the JSON API and on the MCP endpoint.
     </p>
 
     {{if .Profile.APIToken}}
@@ -73,24 +111,6 @@
       Treat it like a password. Anyone holding it can read and change every
       draft you can.
     </p>
-
-    <h3>Add to Claude Code</h3>
-    <pre class="integration-snippet"><code>claude mcp add --transport http intro-nyc \
-  {{.BaseURL}}/mcp \
-  --header "Authorization: Bearer {{.Profile.APIToken}}"</code></pre>
-
-    <h3>Add to a client that reads <code>mcp.json</code></h3>
-    <pre class="integration-snippet"><code>{
-  "mcpServers": {
-    "intro-nyc": {
-      "type": "http",
-      "url": "{{.BaseURL}}/mcp",
-      "headers": {
-        "Authorization": "Bearer {{.Profile.APIToken}}"
-      }
-    }
-  }
-}</code></pre>
 
     <h3>Call the API directly</h3>
     <pre class="integration-snippet"><code>curl -H "Authorization: Bearer {{.Profile.APIToken}}" \

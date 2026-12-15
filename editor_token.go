@@ -37,6 +37,8 @@ type tokenIndex struct {
 type cachedToken struct {
 	user   *SessionUser
 	loaded time.Time
+	// expires bounds an OAuth access token; zero for a long-lived API key.
+	expires time.Time
 }
 
 // tokenKey is what the index is keyed by. The raw token is never a document id.
@@ -115,6 +117,9 @@ func (a *App) revokeAPIToken(ctx context.Context, u *SessionUser) (*Profile, err
 
 // userForToken resolves a bearer token to the profile that owns it.
 func (a *App) userForToken(ctx context.Context, token string) (*SessionUser, error) {
+	if strings.HasPrefix(token, accessTokenPrefix) {
+		return a.userForOAuthToken(ctx, token)
+	}
 	if !strings.HasPrefix(token, tokenPrefix) {
 		return nil, errNoToken
 	}

@@ -47,8 +47,15 @@ ui.start('#auth-container', {
           body: JSON.stringify({ id_token: idToken })
         });
       }).then(function() {
-        var next = new URLSearchParams(location.search).get('next');
-        window.location.href = next ? '/d/' + encodeURIComponent(next) : '/';
+        var params = new URLSearchParams(location.search);
+        var next = params.get('next');
+        var back = params.get('return');
+        // Only same-site paths: "//host" and "/\host" would leave the site.
+        if (back && /^\/(?![\/\\])/.test(back)) {
+          window.location.href = back;
+        } else {
+          window.location.href = next ? '/d/' + encodeURIComponent(next) : '/';
+        }
       });
       return false;
     },

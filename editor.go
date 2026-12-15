@@ -191,8 +191,14 @@ func (a *App) EditorProfile(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Server Error", 500)
 		return
 	}
+	grants, err := a.oauthGrants(r.Context(), user.UID)
+	if err != nil {
+		// The page is still useful without the list.
+		log.Printf("editor profile grants: %s", err)
+	}
 	a.renderEditor(w, r, "editor_profile.html", map[string]any{
 		"Title":        "Profile",
+		"Grants":       grants,
 		"User":         user,
 		"Saved":        r.URL.Query().Has("saved"),
 		"BaseURL":      editorBaseURL(r),
@@ -249,6 +255,8 @@ func (a *App) EditorIntegrations(w http.ResponseWriter, r *http.Request) {
 		_, err = a.enableAPIToken(r.Context(), user)
 	case "revoke":
 		_, err = a.revokeAPIToken(r.Context(), user)
+	case "disconnect":
+		err = a.revokeOAuthClient(r.Context(), user.UID, r.PostForm.Get("client_key"))
 	default:
 		http.Error(w, "Bad Request", 400)
 		return

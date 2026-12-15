@@ -726,6 +726,13 @@
   margin-top: 1.5rem;
 }
 
+.integrations h4 {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #6c757d;
+  margin-top: 1.25rem;
+}
+
 .integrations .token {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
